@@ -1,0 +1,136 @@
+Here is a reference list with both hexadecimal and decimal values.
+
+1. Basic Window Styles
+												Upper Word				Lower Word
+Constant			Hexadecimal	Decimal		Binary										Purpose
+WS_OVERLAPPED		0x00000000	0			0000 0000 0000 0000 	0000 0000 0000 0000	Standard overlapped window
+WS_POPUP			0x80000000	2147483648	1000 0000 0000 0000 	0000 0000 0000 0000 Popup window
+WS_CHILD			0x40000000	1073741824	0100 0000 0000 0000 	0000 0000 0000 0000 Child window
+WS_MINIMIZE			0x20000000	536870912	0010 0000 0000 0000 	0000 0000 0000 0000 Initially minimized
+WS_VISIBLE			0x10000000	268435456	0001 0000 0000 0000 	0000 0000 0000 0000 Initially visible					***
+WS_DISABLED			0x08000000	134217728	0000 1000 0000 0000 	0000 0000 0000 0000 Initially disabled					***
+WS_CLIPSIBLINGS		0x04000000	67108864	0000 0100 0000 0000 	0000 0000 0000 0000 Clip overlapping siblings
+WS_CLIPCHILDREN		0x02000000	33554432	0000 0010 0000 0000 	0000 0000 0000 0000 Exclude child areas when drawing
+WS_MAXIMIZE			0x01000000	16777216	0000 0001 0000 0000 	0000 0000 0000 0000 Initially maximized
+
+2. Border, Header and Menu Styles
+
+Constant			Hexadecimal	Decimal		Binary 										Purpose
+WS_BORDER			0x00800000	8388608		0000 0000 1000 0000 	0000 0000 0000 0000 Thin border
+WS_DLGFRAME			0x00400000	4194304		0000 0000 0100 0000 	0000 0000 0000 0000 Dialog-style border
+WS_CAPTION			0x00C00000	12582912	0000 0000 1100 0000 	0000 0000 0000 0000 Title bar (includes BORDER)
+WS_SYSMENU			0x00080000	524288		0000 0000 0000 1000 	0000 0000 0000 0000 System menu - this is the menu in the left end of the header.  ***
+WS_THICKFRAME		0x00040000	262144		0000 0000 0000 0100 	0000 0000 0000 0000 Resizable border		***
+WS_SIZEBOX			0x00040000	262144		0000 0000 0000 0100 	0000 0000 0000 0000 Alias for THICKFRAME
+WS_MINIMIZEBOX		0x00020000	131072		0000 0000 0000 0010 	0000 0000 0000 0000 Minimize button
+WS_MAXIMIZEBOX		0x00010000	65536		0000 0000 0000 0001 	0000 0000 0000 0000 Maximize button
+
+3. Scrollbar Styles
+
+Constant			Hexadecimal	Decimal		Binary										Purpose
+WS_HSCROLL			0x00100000	1048576		0000 0000 0001 0000 	0000 0000 0000 0000 Horizontal scrollbar
+WS_VSCROLL			0x00200000	2097152		0000 0000 0010 0000 	0000 0000 0000 0000 Vertical scrollbar
+
+4. Composite Styles
+
+These are combinations of the individual flags.
+
+Constant			Hexadecimal	Decimal		Binary
+WS_OVERLAPPEDWINDOW	0x00CF0000	13565952	0000 0000 1100 1111 	0000 0000 0000 0000
+WS_TILEDWINDOW		0x00CF0000	13565952	0000 0000 1100 1111 	0000 0000 0000 0000
+WS_POPUPWINDOW		0x80880000	2156396544	1000 0000 1000 1000 	0000 0000 0000 0000
+
+A few aliases worth knowing:
+- WS_TILED = WS_OVERLAPPED
+- WS_ICONIC = WS_MINIMIZE
+- WS_SIZEBOX = WS_THICKFRAME
+- WS_TILEDWINDOW = WS_OVERLAPPEDWINDOW
+Source: Microsoft Win32 Window Styles Reference
+
+WS_POPUP		-	1000 0000 0000 0000 - Popup window
+WS_CHILD		-	0100 0000 0000 0000 - Child window
+WS_MINIMIZE		-	0010 0000 0000 0000 - minimized
+WS_VISIBLE		-	0001 0000 0000 0000 - Visible
+WS_DISABLED		-	0000 1000 0000 0000 - Disabled - REVERSED
+WS_CLIPSIBLINGS	-	0000 0100 0000 0000 - Clip siblings
+WS_CLIPCHILDREN	-	0000 0010 0000 0000 - Clip Children - Exclude child areas when drawing
+WS_MAXIMIZE		-	0000 0001 0000 0000 - Maximized
+WS_BORDER		-	0000 0000 1000 0000 - Thin border
+WS_DLGFRAME		-	0000 0000 0100 0000 - Dialog-style border
+WS_VSCROLL		-	0000 0000 0010 0000 - Vertical scrollbar
+WS_HSCROLL		-	0000 0000 0001 0000 - Horizontal scrollbar
+WS_SYSMENU		-	0000 0000 0000 1000 - system menu
+WS_THICKFRAME	-	0000 0000 0000 0100 - Resizable border
+WS_MINIMIZEBOX	-	0000 0000 0000 0010 - Minimize button
+WS_MAXIMIZEBOX	-	0000 0000 0000 0001 - Maximize button
+WS_POPUPWINDOW		1000 0000 1000 1000 	0000 0000 0000 0000
+
+so WS_OVERLAPPEDWINDOW 0000 0000 1100 1111 = WS_BORDER|WS_DLGFRAME|WS_SYSMENU|WS_THICKFRAME|WS_MINIMIZEBOX|WS_MAXIMIZEBOX
+if we change our flag register to a Word size value we can aline them better.
+
+		ours - old
+		 // Lower half
+        //  bit 0 - fixed/sizeable	- moved to bit 2
+        //  bit 1 - border on/off - split between bit 2, bit 6, and bit 7
+        //  bit 2 - header on/off - eliminated.
+        //  bit 3 - menu on/off = eliminated.
+        // 
+        //  bit 4 - Enable/disable - moved to bit 11
+        //  bit 5 - visible/hidden - moved to bit 12
+        //  bit 6 - scrollable - split between bit 4 and bit 5
+        //  bit 7 - fullscreen - eliminated.
+
+		Windows
+		// Lower half
+		//  bit 0 - Maximize button
+		//  bit 1 - Minimize button
+		//  bit 2 - Resizable border
+		//  bit 3 - system menu
+		
+		//  bit 4 - Horizontal scrollbar
+		//  bit 5 - Vertical scrollbar
+		//  bit 6 - Dialog-style border
+		//  bit 7 - Thin border
+		
+        // Upper half
+        //  bit 0 - Maximized
+        //  bit 1 - Clip Children
+        //  bit 2 - Clip siblings
+        //  bit 3 - Disabled
+		
+        //  bit 4 - Visible
+        //  bit 5 - minimized
+        //  bit 6 - Child window
+        //  bit 7 - Popup window
+
+		ours - new
+		// BareWindow = 0,
+        // HasMaxBtn = 1
+        // HasMinBtn = 2
+        // IsSizeable = 4
+        // HasSystemMenu = 8
+        // HScrollbar = 16
+        // VScrollbar = 32
+        // StdBorder = 64
+        // ThinBorder = 128
+        // IsMaximized = 256
+        // ClipChildren = 512
+        // ClipSiblings = 1024
+        // IsDisabled = 2048
+        // IsVisible = 4096
+        // IsMinimized = 8192
+        // ChildWindow = 16,384
+        // PopupWindow = 32,768
+
+windows WS_OVERLAPPEDWINDOW 0000 0000 1100 1111 = WS_BORDER|WS_DLGFRAME|WS_SYSMENU|WS_THICKFRAME|WS_MINIMIZEBOX|WS_MAXIMIZEBOX
+our DefaultWindow 0000 0000 1100 1111 = BareWindow|StdBorder|HasSystemMenu|IsSizeable|HasMinBtn|HasMaxBtn
+DWORD m_DWstyle = static_cast<DWORD>(m_Style)<<16;
+
+WS_OVERLAPPED		0x00000000	0			0000 0000 0000 0000		0000 0000 0000 0000
+WS_CAPTION			0x00C00000	12582912	0000 0000 1100 0000 	0000 0000 0000 0000
+WS_SYSMENU			0x00080000	524288		0000 0000 0000 1000 	0000 0000 0000 0000
+WS_THICKFRAME		0x00040000	262144		0000 0000 0000 0100 	0000 0000 0000 0000
+WS_MINIMIZEBOX		0x00020000	131072		0000 0000 0000 0010 	0000 0000 0000 0000
+WS_MAXIMIZEBOX		0x00010000	65536		0000 0000 0000 0001 	0000 0000 0000 0000
+it should be        0x00CF0000  13,565,952  0000 0000 1100 1111     0000 0000 0000 0000 which is what OverlappedWindow is.
+So why does it have WS_OVERLAPPED at all?
