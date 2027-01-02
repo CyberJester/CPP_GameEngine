@@ -171,6 +171,7 @@
     <ClCompile Include="Source\Graphics\RenderTarget.cpp" />
     <ClCompile Include="Source\Main.cpp" />
     <ClCompile Include="Source\Window\Window.cpp" />
+    <ClCompile Include="Source\Window\WindowManager.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Common\Color.h" />
@@ -180,6 +181,7 @@
     <ClInclude Include="Source\Graphics\Renderer.h" />
     <ClInclude Include="Source\Graphics\RenderTarget.h" />
     <ClInclude Include="Source\Window\Window.h" />
+    <ClInclude Include="Source\Window\WindowManager.h" />
   </ItemGroup>
   <ItemGroup>
     <Image Include="Resources\Icons\J_Dev.ico" />

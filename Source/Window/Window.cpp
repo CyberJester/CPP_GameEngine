@@ -92,7 +92,7 @@ bool Window::Initialize(HINSTANCE hInstance, int nCmdShow)
         return false;
     }
     m_hWnd = CreateWindowExW(
-        0,
+        m_DWExStyle,
         CLASS_NAME,
         L"GameStudio Engine",
         m_DWstyle,
@@ -120,6 +120,57 @@ bool Window::Initialize(HINSTANCE hInstance, int nCmdShow)
 
         return false;
     }
+    // Generate Window GUID
+    if (FAILED(CoCreateGuid(&m_ID)))
+    {
+        MessageBoxW(
+            nullptr,
+            L"Failed to generate Window GUID.",
+            L"Window Error",
+            MB_OK | MB_ICONERROR);
+
+        return false;
+    }
+    //****************
+    windowRect = {};
+    RECT clientRect = {};
+
+    GetWindowRect(m_hWnd, &windowRect);
+    GetClientRect(m_hWnd, &clientRect);
+
+    wchar_t debugText[256];
+
+    swprintf_s(
+        debugText,
+        L"Window: %ld x %ld\nClient: %ld x %ld\n"
+        L"Top: %ld | Bottom: %ld\n",
+        windowRect.right - windowRect.left,
+        windowRect.bottom - windowRect.top,
+        clientRect.right - clientRect.left,
+        clientRect.bottom - clientRect.top,
+        clientRect.top,
+        clientRect.bottom
+    );
+
+    OutputDebugStringW(debugText);
+    POINT clientOrigin = { 0, 0 };
+
+    ClientToScreen(m_hWnd, &clientOrigin);
+
+    swprintf_s(
+        debugText,
+        L"Client screen origin: X=%ld Y=%ld\n"
+        L"Window screen origin: X=%ld Y=%ld\n"
+        L"Top non-client offset: %ld\n",
+        clientOrigin.x,
+        clientOrigin.y,
+        windowRect.left,
+        windowRect.top,
+        clientOrigin.y - windowRect.top
+    );
+
+    OutputDebugStringW(debugText);
+    //*****************
     ShowWindow(m_hWnd, nCmdShow);
     UpdateWindow(m_hWnd);
 
@@ -190,15 +241,65 @@ LRESULT Window::HandleMessage(
         return 0;
     case WM_NCHITTEST:
     {
-        LRESULT result = DefWindowProcW(
-            hWnd, message, wParam, lParam);
+        // Is this a resizable window?
+        if ((m_DWstyle & WS_THICKFRAME) != 0)
+        {
+            // Existing resize-border and corner hit testing goes here.
+            RECT rc;
+            GetWindowRect(hWnd, &rc);
 
-        if (result == HTCLIENT)
-            return HTCAPTION;
+            POINT pt =
+            {
+                static_cast<short>(LOWORD(lParam)),
+    static_cast<short>(HIWORD(lParam))
+            };
 
-        return result;
-        //return DefWindowProcW(hWnd, message, wParam, lParam);
-        //return HTCAPTION;
+            int borderX = GetSystemMetrics(SM_CXSIZEFRAME);
+            int borderY = GetSystemMetrics(SM_CYSIZEFRAME);
+
+            // Top-left corner
+            if (pt.x < rc.left + borderX &&
+                pt.y < rc.top + borderY)
+                return HTTOPLEFT;
+
+            // Top-right corner
+            if (pt.x >= rc.right - borderX &&
+                pt.y < rc.top + borderY)
+                return HTTOPRIGHT;
+
+            // Bottom-left corner
+            if (pt.x < rc.left + borderX &&
+                pt.y >= rc.bottom - borderY)
+                return HTBOTTOMLEFT;
+
+            // Bottom-right corner
+            if (pt.x >= rc.right - borderX &&
+                pt.y >= rc.bottom - borderY)
+                return HTBOTTOMRIGHT;
+
+            // Individual borders
+            if (pt.x < rc.left + borderX)
+                return HTLEFT;
+
+            if (pt.x >= rc.right - borderX)
+                return HTRIGHT;
+
+            if (pt.y < rc.top + borderY)
+                return HTTOP;
+
+            if (pt.y >= rc.bottom - borderY)
+                return HTBOTTOM;
+
+        }
+        // Remaining client area can move the window.
+        return HTCAPTION;
+    }
+    case WM_NCCALCSIZE:
+    {
+        if (m_DWstyle & WS_POPUP)
+            return 0;
+
+        return DefWindowProcW(hWnd, message, wParam, lParam);
     }
     default:
         return DefWindowProcW(hWnd, message, wParam, lParam);
@@ -238,11 +339,6 @@ void Window::SetWindowStyle(WindowStyle style)
 
     switch (DWstyle)
     {
-        case 0x00CF0000: //WS_OVERLAPPEDWINDOW our Default window
-        {
-
-            break;
-        }
         case 0x00000000: //WS_OVERLAPPED our BareWindow
         {
 
@@ -328,8 +424,26 @@ void Window::SetWindowStyle(WindowStyle style)
 
             break;
         }
+        case 0x00CF0000: //WS_OVERLAPPEDWINDOW Our movable, resizeable AppWindow
+        {
+
+            break;
+        }
+
+        case 0x80840000: //Our movable, resizeable game window.
+        {
+
+            break;
+        }
+
+        default: //WS_OVERLAPPEDWINDOW our Default window
+        {
+
+            break;
+        }
     }
 }
+
 void Window::SetPosition(int x, int y) 
 {
     m_xPos = x;
@@ -344,14 +458,21 @@ void Window::SetPosition(int x, int y)
         SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE
     );
 }
+
 Point Window::GetPosition()
 {
     Point value = Point(m_xPos, m_yPos);
     return value;
 }
+
 HWND Window::GetHandle()
 {
     return m_hWnd;
+}
+
+GUID Window::GetID() const
+{
+	return m_ID;
 }
 
 void Window::Shutdown()
