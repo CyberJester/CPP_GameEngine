@@ -4,28 +4,28 @@
 #include "Color.h"
 #include "Types.h"
 
-enum class WindowStyle
+enum class WindowStyle : DWORD
 {
     // See Flag Definition.txt
     // 
-    BareWindow    = 0x00000000,
-    HasMaxBtn     = 0x00010000,
-    HasMinBtn     = 0x00020000,
-    IsSizeable    = 0x00040000,
-    HasSystemMenu = 0x00080000,
-    HScrollbar    = 0x00100000,
-    VScrollbar    = 0x00200000,
-    StdBorder     = 0x00400000,
-    ThinBorder    = 0x00800000,
-    IsMaximized   = 0x01000000,
-    ClipChildren  = 0x02000000,
-    ClipSiblings  = 0x04000000,
-    IsDisabled    = 0x08000000,
-    IsVisible     = 0x10000000,
-    IsMinimized   = 0x20000000,
-    ChildWindow   = 0x40000000,
-    PopupWindow   = 0x80000000,
-    AppWindow     = 0x00CF0000,
+    BareWindow    = 0x00000000, // WS_OVERLAPPED
+    HasMaxBtn     = 0x00010000, // WS_MAXIMIZEBOX
+    HasMinBtn     = 0x00020000, // WS_MINIMIZEBOX
+    IsSizeable    = 0x00040000, // WS_THICKFRAME
+    HasSystemMenu = 0x00080000, // WS_SYSMENU
+    HScrollbar    = 0x00100000, // WS_HSCROLL
+    VScrollbar    = 0x00200000, // WS_VSCROLL
+    StdBorder     = 0x00400000, // WS_DLGFRAME
+    ThinBorder    = 0x00800000, // WS_BORDER
+    IsMaximized   = 0x01000000, // WS_MAXIMIZE
+    ClipChildren  = 0x02000000, // WS_CLIPCHILDREN
+    ClipSiblings  = 0x04000000, // WS_CLIPSIBLINGS
+    IsDisabled    = 0x08000000, // WS_DISABLED
+    IsVisible     = 0x10000000, // WS_VISIBLE
+    IsMinimized   = 0x20000000, // WS_MINIMIZE
+    ChildWindow   = 0x40000000, // WS_CHILD
+    PopupWindow   = 0x80000000, // WS_POPUP
+    AppWindow     = 0x00CF0000, // WS_OVERLAPPEDWINDOW
     GameWindow    = 0x80840000
     //FixedAppWindow =
     //FixedGameWindow =
